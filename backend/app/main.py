@@ -1,7 +1,50 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from app.core.database import SessionLocal
+from app.repositories.student_repository import StudentRepository
+from app.repositories.student_features_repository import  StudentFeaturesRepository
+
 
 app = FastAPI()
 
-@app.get("/")
-def root():
-    return {"status": "ok"}
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@app.get("/students")
+def read_students(db=Depends(get_db)):
+    repo = StudentRepository(db)
+    return repo.get_all()
+
+
+@app.get("/studentsf")
+def read_studentsf(db=Depends(get_db)):
+    repo = StudentFeaturesRepository(db)
+    return repo.get_all()
+
+
+@app.get("/debug/students-features")
+def debug_students_features(db=Depends(get_db)):
+    students = StudentRepository(db).get_all_with_features()
+
+    result = []
+
+    for student in students:
+        features = student.features
+
+        result.append({
+            "student_id": student.id,
+            "name": student.full_name,
+            "group": student.group_num,
+
+            "study_hours": features.education_hours,
+            "motivation": features.motivation,
+            "stress": features.stress,
+            "attendance": features.attendance_percent,
+            "scholarship": features.scholarship,
+            "job": features.has_job
+        })
+
+    return result
