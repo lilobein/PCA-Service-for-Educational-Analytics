@@ -2,6 +2,7 @@ from fastapi import FastAPI, Depends
 from app.core.database import SessionLocal
 from app.repositories.student_repository import StudentRepository
 from app.repositories.student_features_repository import  StudentFeaturesRepository
+from app.ml.pca_service import PCAService
 
 
 app = FastAPI()
@@ -48,3 +49,14 @@ def debug_students_features(db=Depends(get_db)):
         })
 
     return result
+
+
+@app.get("/pca/test")
+def test_pca(db=Depends(get_db)):
+    service = PCAService(db)
+    result = service.compute_pca_2d()
+
+    return {
+        "points_shape": result["points"].shape,
+        "explained_variance": result["explained_variance"].tolist()
+    }
