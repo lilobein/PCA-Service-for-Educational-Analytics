@@ -6,6 +6,8 @@ async function loadData() {
 }
 
 function drawChart(data) {
+    console.log("Данные получены:", data);
+    
     const points = data.points;
     const studentIds = data.student_ids;
     const hull = data.hull;
@@ -17,57 +19,76 @@ function drawChart(data) {
         mode: 'markers',
         type: 'scatter',
         name: 'Студенты',
-        text: studentIds.map(id => `ID студента: ${id}`),
+        text: studentIds.map(id => `Студент ID: ${id}`),
         hoverinfo: 'text',
+        hoverlabel: {
+            bgcolor: 'rgba(0,0,0,0.8)',
+            font: {
+                family: 'Arial',
+                size: 14,
+                color: '#ffffff'
+            },
+            bordercolor: '#ffffff'
+        },
         marker: {
             size: 10,
-            color: 'blue'
+            color: '#a855f7',
+            opacity: 0.9,
+            line: {
+                width: 1,
+                color: '#ffffffff'
+            }
         }
     };
 
     const traces = [scatterTrace];
 
-
     if (hull) {
         const hullPoints = hull.vertices.map(i => points[i]);
-
         hullPoints.push(hullPoints[0]);
 
-        const hullTrace = {
+        traces.push({
             x: hullPoints.map(p => p[0]),
             y: hullPoints.map(p => p[1]),
             mode: 'lines',
             type: 'scatter',
-            name: 'Выпуклая оболочка',
+            name: 'Граница (выпуклая оболочка)',
             line: {
-                color: 'red',
-                width: 2
+                color: '#ed55ceff',
+                width: 3,
+                shape: 'linear'
             }
-        };
-
-        traces.push(hullTrace);
+        });
     }
 
     const layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
         xaxis: {
-            title: 'PC1'
+            title: 'PC1',
+            color: '#9ca3af',
+            gridcolor: 'rgba(168,85,247,0.1)',
+            zerolinecolor: 'rgba(168,85,247,0.3)'
         },
         yaxis: {
-            title: 'PC2'
+            title: 'PC2',
+            color: '#9ca3af',
+            gridcolor: 'rgba(168,85,247,0.1)',
+            zerolinecolor: 'rgba(168,85,247,0.3)'
         },
-        hovermode: 'closest',
-        margin: {
-            t: 30
-        }
+        legend: {
+            orientation: 'h',
+            y: -0.2,
+            font: { color: '#e5e7eb' }
+        },
+        margin: { t: 20 }
     };
 
-    Plotly.newPlot('chart', traces, layout);
+    Plotly.newPlot('chart', traces, layout, {
+        responsive: true,
+        displaylogo: false
+    });
 }
 
-loadData()
-    .then(drawChart)
-    .catch(err => {
-        console.error(err);
-        alert("Ошибка загрузки данных");
-    });
 
+loadData().then(drawChart).catch(err => console.error("Ошибка:", err));

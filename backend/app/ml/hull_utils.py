@@ -21,9 +21,9 @@ class AnalysisService:
             hull_students = [student_ids[i] for i in hull_data["vertices"]]
 
         return {
-            "points": points.tolist(),
+            "points": points,
             "student_ids": student_ids,
             "hull": hull_data,
             "hull_student_ids": hull_students,
-            "explained_variance": result["explained_variance"].tolist()
+            "explained_variance": result["explained_variance"]
         }
