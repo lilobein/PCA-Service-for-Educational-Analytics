@@ -3,9 +3,19 @@ from app.core.database import SessionLocal
 from app.repositories.student_repository import StudentRepository
 from app.repositories.student_features_repository import  StudentFeaturesRepository
 from app.ml.pca_service import PCAService
+from app.ml.hull_utils import AnalysisService
 
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 def get_db():
     db = SessionLocal()
@@ -60,3 +70,8 @@ def test_pca(db=Depends(get_db)):
         "points_shape": result["points"].shape,
         "explained_variance": result["explained_variance"].tolist()
     }
+
+@app.get("/analysis/pca-hull")
+def pca_with_hull(db=Depends(get_db)):
+    service = AnalysisService(db)
+    return service.pca_with_hull()
