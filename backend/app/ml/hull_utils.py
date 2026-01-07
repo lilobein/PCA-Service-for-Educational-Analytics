@@ -1,29 +1,72 @@
+import numpy as np
+
 from app.ml.pca_service import PCAService
 from app.ml.hull_service import HullService
+from app.repositories.student_features_repository import StudentFeaturesRepository
+from app.repositories.student_repository import StudentRepository
 
 
 class AnalysisService:
 
     def __init__(self, db):
-        self.db = db
+        self.features_repo = StudentFeaturesRepository(db)
+        self.student_repo = StudentRepository(db)
+        self.pca_service = PCAService()
 
-    def pca_with_hull(self):
-        pca_service = PCAService(self.db)
-        result = pca_service.compute_pca_2d()
+    def pca_with_hull(self) -> dict:
+        features = self.features_repo.get_all()
+        id_name_map = self.student_repo.get_id_name_map()
 
-        points = result["points"]
-        student_ids = result["student_ids"]
+        features_map = {
+            f.student_id: f
+            for f in features
+        }
 
-        hull_data = HullService.compute_2d_hull(points)
+        pca_result = self.pca_service.compute_pca_2d(features)
 
+        points = pca_result["points"]
+        student_ids = pca_result["student_ids"]
+
+        enriched_points = []
+
+        for i, (x, y) in enumerate(points):
+            student_id = student_ids[i]
+            f = features_map.get(student_id)
+
+            enriched_points.append({
+                "student_id": student_id,
+                "name": id_name_map.get(student_id, "Unknown"),
+                "x": float(x),
+                "y": float(y),
+                "features": {
+                    "satisfaction": f.satisfaction,
+                    "motivation": f.motivation,
+                    "stress": f.stress,
+                    "attendance": f.attendance_percent,
+                    "education_hours": f.education_hours,
+                    "retakes": f.retakes,
+                    "scholarship": bool(f.scholarship),
+                    "job": bool(f.has_job),
+                    "extra_education": bool(f.extra_education),
+                    "family_support": bool(f.family_support),
+                } if f else None
+            })
+
+        hull = None
         hull_students = []
-        if hull_data:
-            hull_students = [student_ids[i] for i in hull_data["vertices"]]
+
+        if len(enriched_points) >= 3:
+            coords = np.array([[p["x"], p["y"]] for p in enriched_points])
+            hull = HullService.compute_2d_hull(coords)
+
+            if hull:
+                hull_students = [
+                    enriched_points[i] for i in hull["vertices"]
+                ]
 
         return {
-            "points": points,
-            "student_ids": student_ids,
-            "hull": hull_data,
-            "hull_student_ids": hull_students,
-            "explained_variance": result["explained_variance"]
+            "points": enriched_points,
+            "hull": hull,
+            "hull_students": hull_students,
+            "explained_variance": pca_result["explained_variance"]
         }

@@ -15,3 +15,14 @@ class StudentRepository:
             .filter(Student.features != None)
             .all()
         )
+    
+    def get_by_ids(self, ids: list[int]) -> list[Student]:
+        return (
+            self.db.query(Student)
+            .filter(Student.id.in_(ids))
+            .all()
+        )
+    
+    def get_id_name_map(self) -> dict[int, str]:
+        students = self.db.query(Student).all()
+        return {s.id: s.full_name for s in students}

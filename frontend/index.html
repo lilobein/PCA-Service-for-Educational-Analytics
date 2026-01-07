@@ -2,30 +2,32 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
     <title>PCA студентов</title>
-    
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="/css/style.css?v=1.0">
-    
-
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <h1>Анализ поведения студентов</h1>
-        <p>PCA + выпуклая оболочка · визуальный анализ крайних случаев</p>
-    </header>
-    
-    <div id="chart-container">
+
+<header>
+    <h1>Анализ поведения студентов</h1>
+    <p>PCA + выпуклая оболочка</p>
+</header>
+
+<main>
+    <div id="chart-card">
         <div id="chart"></div>
     </div>
-    
 
-    <script src="/js/script.js?v=1.0"></script>
+    <div id="student-tooltip" class="student-tooltip hidden"></div>
+  
+</main>
+
+
+<footer>
+    <p>© 2026 Student Analytics Project</p>
+</footer>
+
+<script src="js/script.js"></script>
 </body>
 </html>
