@@ -9,8 +9,15 @@ class Student(Base):
     full_name = Column(String)
     group_num = Column(String)
 
-    features = relationship(
-        "StudentFeatures",
+    features_2025 = relationship(
+        "StudentFeatures2025",
+        back_populates="student",
+        uselist=False,
+        cascade="all, delete"
+    )
+
+    features_2026 = relationship(
+        "StudentFeatures2026",
         back_populates="student",
         uselist=False,
         cascade="all, delete"

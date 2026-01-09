@@ -1,11 +1,13 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Query
 from app.core.database import SessionLocal
 from app.repositories.student_repository import StudentRepository
-from app.repositories.student_features_repository import  StudentFeaturesRepository
+from app.repositories.s_f import  StudentFeaturesRepository
 from app.ml.pca_service import PCAService
 from app.ml.hull_utils import AnalysisService
 
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.ml.year_comparison import YearComparisonService
 
 app = FastAPI()
 
@@ -71,7 +73,19 @@ def test_pca(db=Depends(get_db)):
         "explained_variance": result["explained_variance"].tolist()
     }
 
+
 @app.get("/analysis/pca-hull")
-def pca_with_hull(db=Depends(get_db)):
+def get_pca(year: int = 2025, db=Depends(get_db)):
     service = AnalysisService(db)
-    return service.pca_with_hull()
+    return service.pca_with_hull(year)
+
+
+@app.get("/analysis/compare-years")
+def compare_years(
+    year_a: int = Query(...),
+    year_b: int = Query(...),
+    db=Depends(get_db)
+):
+    service = YearComparisonService(db)
+    return service.compare_years(year_a, year_b)
+

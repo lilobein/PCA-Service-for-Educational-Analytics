@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Сравнение по годам</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+
+<header class="header">
+    <h1>Сравнение студентов по годам</h1>
+</header>
+
+<section class="controls">
+    <select id="year-a">
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+    </select>
+
+    <select id="year-b">
+        <option value="2026">2026</option>
+        <option value="2025">2025</option>
+    </select>
+
+
+
+    <button id="compare-run" class="compare-button">
+        Сравнить
+    </button>
+
+    <div id="compare-chart"></div>
+    <div id="compare-message" style="display: none; text-align: center; padding: 20px; color: #666;"></div>
+
+    <script src="compare.js"></script>
+</section>
+
+<div id="compare-chart"></div>
+
+<script src="/js/compare.js"></script>
+</body>
+</html>

@@ -142,7 +142,7 @@ function drawChart(data) {
         const pointIndex = event.points[0].pointIndex;
         const student = data.points[pointIndex];
 
-        showStudentTooltip(student);
+        showStudentTooltip(student, event.event);
     });
 
     chart.on('plotly_doubleclick', function () {
@@ -162,10 +162,9 @@ function drawChart(data) {
 
 const tooltip = document.getElementById("student-tooltip");
 
-function showStudentTooltip(student) {
-
-    tooltip.style.left = (event.clientX + 15) + 'px';
-    tooltip.style.top = (event.clientY + 15) + 'px';
+function showStudentTooltip(student, mouseEvent) {
+    tooltip.style.left = (mouseEvent.clientX + 15) + 'px';
+    tooltip.style.top = (mouseEvent.clientY + 15) + 'px';
     tooltip.style.position = 'fixed';
 
     tooltip.innerHTML = `
@@ -187,7 +186,15 @@ function hideStudentTooltip() {
 }
 
 
+document.getElementById("compare-btn").addEventListener("click", () => {
+    window.location.href = "/compare.html";
+});
+
+
 loadData()
     .then(drawChart)
     .catch(err => {
         console.error("Ошибка загрузки данных:", err)});
+
+
+

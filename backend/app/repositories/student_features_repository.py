@@ -1,17 +1,21 @@
 from sqlalchemy.orm import Session
-from app.models.student_features import StudentFeatures
+from app.models.student_features import StudentFeatures2025
+from app.models.student_features import StudentFeatures2026
 
-class StudentFeaturesRepository:
+
+class StudentFeaturesYearRepository:
+
+    MODEL_MAP = {
+        2025: StudentFeatures2025,
+        2026: StudentFeatures2026,
+    }
 
     def __init__(self, db: Session):
         self.db = db
 
-    def get_all(self):
-        return self.db.query(StudentFeatures).all()
+    def get_all_by_year(self, year: int):
+        model = self.MODEL_MAP.get(year)
+        if not model:
+            raise ValueError(f"Unsupported year: {year}")
 
-    def get_by_student_id(self, student_id: int):
-        return (
-            self.db.query(StudentFeatures)
-            .filter(StudentFeatures.student_id == student_id)
-            .first()
-        )
+        return self.db.query(model).all()

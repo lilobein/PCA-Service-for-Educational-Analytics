@@ -2,31 +2,25 @@ import numpy as np
 
 from app.ml.pca_service import PCAService
 from app.ml.hull_service import HullService
-from app.repositories.student_features_repository import StudentFeaturesRepository
+from app.repositories.student_features_repository import StudentFeaturesYearRepository
 from app.repositories.student_repository import StudentRepository
 
 
 class AnalysisService:
 
     def __init__(self, db):
-        self.features_repo = StudentFeaturesRepository(db)
+        self.features_repo = StudentFeaturesYearRepository(db)
         self.student_repo = StudentRepository(db)
         self.pca_service = PCAService()
 
-    def pca_with_hull(self) -> dict:
-        features = self.features_repo.get_all()
+    def pca_with_hull(self, year: int) -> dict:
+        features = self.features_repo.get_all_by_year(year)
         id_name_map = self.student_repo.get_id_name_map()
-
-        features_map = {
-            f.student_id: f
-            for f in features
-        }
-
+        features_map = {f.student_id: f for f in features}
         pca_result = self.pca_service.compute_pca_2d(features)
 
         points = pca_result["points"]
         student_ids = pca_result["student_ids"]
-
         enriched_points = []
 
         for i, (x, y) in enumerate(points):
@@ -60,11 +54,10 @@ class AnalysisService:
             hull = HullService.compute_2d_hull(coords)
 
             if hull:
-                hull_students = [
-                    enriched_points[i] for i in hull["vertices"]
-                ]
+                hull_students = [enriched_points[i] for i in hull["vertices"]]
 
         return {
+            "year": year,
             "points": enriched_points,
             "hull": hull,
             "hull_students": hull_students,
