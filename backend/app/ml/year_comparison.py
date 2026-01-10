@@ -1,66 +1,50 @@
-from app.repositories.student_features_repository import StudentFeaturesYearRepository
-from app.ml.pca_service import PCAService
 from app.repositories.student_repository import StudentRepository
-
+from app.ml.hull_utils import AnalysisService
 
 class YearComparisonService:
 
     def __init__(self, db):
-        self.repo = StudentFeaturesYearRepository(db)
-        self.pca_service = PCAService()
+        self.analysis = AnalysisService(db)
         self.student_repo = StudentRepository(db)
 
     def compare_years(self, year_a: int, year_b: int) -> dict:
-        data_a = self.repo.get_all_by_year(year_a)
-        data_b = self.repo.get_all_by_year(year_b)
+        result_a = self.analysis.pca_with_hull(year_a)
+        result_b = self.analysis.pca_with_hull(year_b)
 
-        map_a = {r.student_id: r for r in data_a}
-        map_b = {r.student_id: r for r in data_b}
+        points_a = result_a["points"]
+        points_b = result_b["points"]
 
+        map_a = {p["student_id"]: p for p in points_a}
+        map_b = {p["student_id"]: p for p in points_b}
+
+        all_ids = sorted(set(map_a) | set(map_b))
         id_name_map = self.student_repo.get_id_name_map()
 
-        common_ids = sorted(set(map_a) & set(map_b))
+        students = []
 
-        records = []
-        meta = []
+        for sid in all_ids:
+            in_a = sid in map_a
+            in_b = sid in map_b
 
-        for sid in common_ids:
-            records.append(map_a[sid])
-            meta.append((sid, year_a))
+            students.append({
+                "student_id": sid,
+                "name": id_name_map.get(sid, "Unknown"),
 
-            records.append(map_b[sid])
-            meta.append((sid, year_b))
-
-        pca = self.pca_service.compute_pca_2d(records)
-
-        points = pca["points"]
-
-        result = {}
-
-        for (student_id, year), (x, y) in zip(meta, points):
-            result.setdefault(student_id, {})
-            result[student_id][year] = {
-                "x": float(x),
-                "y": float(y)
-            }
-
-        comparisons = []
-
-        for student_id, years in result.items():
-            comparisons.append({
-                "student_id": student_id,
-                "name": id_name_map.get(student_id, "Unknown"),
-                "from": {
-                    "year": year_a,
-                    **years[year_a]
+                "year_a": {
+                    "exists": in_a,
+                    "x": map_a[sid]["x"] if in_a else None,
+                    "y": map_a[sid]["y"] if in_a else None,
                 },
-                "to": {
-                    "year": year_b,
-                    **years[year_b]
+
+                "year_b": {
+                    "exists": in_b,
+                    "x": map_b[sid]["x"] if in_b else None,
+                    "y": map_b[sid]["y"] if in_b else None,
                 }
             })
 
         return {
-            "comparisons": comparisons,
-            "explained_variance": pca["explained_variance"]
+            "year_a": result_a,
+            "year_b": result_b,
+            "students": students
         }

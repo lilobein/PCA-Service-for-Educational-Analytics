@@ -3,40 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <title>Сравнение по годам</title>
-    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="stylesheet" href="/css/compare.css">
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 </head>
 <body>
 
 <header class="header">
     <h1>Сравнение студентов по годам</h1>
+    <p class="subtitle">PCA-анализ и выпуклые оболочки</p>
 </header>
 
 <section class="controls">
-    <select id="year-a">
-        <option value="2025">2025</option>
-        <option value="2026">2026</option>
-    </select>
+    <div class="selectors">
+        <select id="year-a">
+            <option value="">Год A</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+        </select>
 
-    <select id="year-b">
-        <option value="2026">2026</option>
-        <option value="2025">2025</option>
-    </select>
-
-
+        <select id="year-b">
+            <option value="">Год B</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+        </select>
+    </div>
 
     <button id="compare-run" class="compare-button">
         Сравнить
     </button>
 
-    <div id="compare-chart"></div>
-    <div id="compare-message" style="display: none; text-align: center; padding: 20px; color: #666;"></div>
-
-    <script src="compare.js"></script>
+    <div id="compare-message">
+        Выберите два года для сравнения
+    </div>
 </section>
 
-<div id="compare-chart"></div>
+<section class="chart-wrapper hidden">
+    <div id="compare-chart"></div>
+</section>
 
-<script src="/js/compare.js"></script>
+<script src="js/compare.js"></script>
 </body>
 </html>

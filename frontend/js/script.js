@@ -1,4 +1,6 @@
 const API_URL = "http://localhost:8000/analysis/pca-hull";
+const tooltip = document.getElementById("student-tooltip");
+let tooltipVisible = false;
 
 async function loadData() {
     const response = await fetch(API_URL);
@@ -9,163 +11,155 @@ async function loadData() {
 }
 
 function drawChart(data) {
-    console.log("Данные получены:", data);
-
     const points = data?.points || [];
-    
-    if (points.length === 0) {
-        console.error("Нет данных для отрисовки");
-        return;
-    }
+    if (!points.length) return;
 
-    const validPoints = points.filter(p => p && p.x !== undefined && p.y !== undefined);
-    
+    const validPoints = points.filter(p => p?.x !== undefined && p?.y !== undefined);
     const traces = [];
 
-    const hull = data?.hull;
-    if (hull && hull.vertices && Array.isArray(hull.vertices) && hull.vertices.length > 0) {
-        try {
-            const hullPoints = hull.vertices
-                .filter(i => i >= 0 && i < validPoints.length)
-                .map(i => validPoints[i]);
-            
-            if (hullPoints.length > 0) {
-                hullPoints.push(hullPoints[0]);
+    const boundaryPoints = [];
+    const innerPoints = [];
+    
+    if (data.hull?.vertices?.length) {
+        const boundaryIndices = new Set(data.hull.vertices);
+        
 
-                traces.push({
-                    x: hullPoints.map(p => p.x),
-                    y: hullPoints.map(p => p.y),
-                    mode: 'lines',
-                    type: 'scatter',
-                    name: 'Выпуклая оболочка',
-                    line: {
-                        color: '#f472b6',
-                        width: 3
-                    },
-                    fill: 'toself',
-                    fillcolor: 'rgba(244, 114, 182, 0.1)',
-    
-                    hoverinfo: 'none',
-                    hoveron: 'points',
-                    opacity: 0.7, 
-                    showlegend: true
-                });
+        validPoints.forEach((point, index) => {
+            if (boundaryIndices.has(index)) {
+                boundaryPoints.push(point);
+            } else {
+                innerPoints.push(point);
             }
-        } catch (error) {
-            console.warn("Не удалось построить оболочку:", error);
-        }
-    }
-    
-    const scatterTrace = {
-        x: validPoints.map(p => p.x),
-        y: validPoints.map(p => p.y),
-        mode: 'markers',
-        type: 'scatter',
-        name: 'Студенты',
-        text: validPoints.map(p => 
-            `<b>${p.name || 'Без имени'}</b><br>ID: ${p.student_id || 'N/A'}`
-        ),
-        hoverinfo: 'text',
-        hoverlabel: {
-            bgcolor: 'white',
-            font: {
-                color: 'black',
-                size: 9
-            },
-            bordercolor: '#284c4dff'
-        },
-        marker: {
-            size: 12,
-            color: '#8be8daff',
-            opacity: 0.4,
+        });
+
+
+        const hullPts = data.hull.vertices.map(i => validPoints[i]);
+        hullPts.push(hullPts[0]);
+
+        traces.push({
+            x: hullPts.map(p => p.x),
+            y: hullPts.map(p => p.y),
+            mode: "lines",
+            fill: "toself",
+            name: "Выпуклая оболочка",
             line: {
-                width: 2,
-                color: '#75e0d9ff'
-            }
-        },
+                color: "rgba(139,92,246,1)",
+                width: 3
+            },
+            fillcolor: "rgba(139,92,246,0.18)",
+            hoverinfo: "name"
+        });
 
-        hoveron: 'points',
-        selected: {
-            marker: {
-                opacity: 1,
-                size: 14,
-                color: '#dc2626'
-            }
-        },
-        unselected: {
-            marker: {
-                opacity: 0.9
-            }
-        }
-    };
 
-    traces.push(scatterTrace);
-
-    const layout = {
-        title: 'PCA - Визуализация студентов',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        xaxis: {
-            title: `PC1 (${(data?.explained_variance?.[0] * 100 || 0).toFixed(1)}%)`,
-            gridcolor: 'rgba(125,211,252,0.2)',
-            zerolinecolor: 'rgba(125,211,252,0.4)',
-            zerolinewidth: 1
-        },
-        yaxis: {
-            title: `PC2 (${(data?.explained_variance?.[1] * 100 || 0).toFixed(1)}%)`,
-            gridcolor: 'rgba(244,114,182,0.2)',
-            zerolinecolor: 'rgba(244,114,182,0.4)',
-            zerolinewidth: 1
-        },
-        legend: {
-            orientation: 'h',
-            y: -0.2,
-            x: 0.5,
-            xanchor: 'center'
-        },
-        hovermode: 'closest',
-        hoverdistance: 20,
-        margin: { t: 50, r: 30, b: 50, l: 50 },
-        scattermode: 'overlay'
-    };
-
-    Plotly.newPlot('chart', traces, layout, {
-        responsive: true,
-        displaylogo: false,
-        displayModeBar: true,
-        modeBarButtonsToRemove: ['lasso2d', 'select2d']
-    });
-
-    const chart = document.getElementById('chart');
-
-    chart.on('plotly_click', function (event) {
-        const pointIndex = event.points[0].pointIndex;
-        const student = data.points[pointIndex];
-
-        showStudentTooltip(student, event.event);
-    });
-
-    chart.on('plotly_doubleclick', function () {
-        hideStudentTooltip();
-    });
-
-    setTimeout(() => {
-        const chartDiv = document.getElementById('chart');
-        if (chartDiv) {
-            const fills = chartDiv.querySelectorAll('.js-fill');
-            fills.forEach(fill => {
-                fill.style.pointerEvents = 'none';
+        if (boundaryPoints.length > 0) {
+            traces.push({
+                x: boundaryPoints.map(p => p.x),
+                y: boundaryPoints.map(p => p.y),
+                mode: "markers",
+                type: "scatter",
+                name: "Студенты (граница)",
+                marker: {
+                    size: 10,  
+                    color: "#2dd4bf",
+                    line: {
+                        width: 1,
+                        color: "white"
+                    },
+                    symbol: "circle"
+                },
+                text: boundaryPoints.map(p => 
+                    `<b>${p.name}</b><br>ID: ${p.student_id}`
+                ),
+                customdata: boundaryPoints,
+                hoverinfo: "text",
+                hovertemplate: "%{text}<extra></extra>"
             });
         }
-    }, 100);
+
+        if (innerPoints.length > 0) {
+            traces.push({
+                x: innerPoints.map(p => p.x),
+                y: innerPoints.map(p => p.y),
+                mode: "markers",
+                type: "scatter",
+                name: "Студенты (внутри)",
+                marker: {
+                    size: 10,
+                    color: "#8b5cf6",
+                    line: {
+                        width: 1,
+                        color: "white"
+                    },
+                    symbol: "circle"
+                },
+                text: innerPoints.map(p =>
+                    `<b>${p.name}</b><br>ID: ${p.student_id}`
+                ),
+                customdata: innerPoints,
+                hoverinfo: "text",
+                hovertemplate: "%{text}<extra></extra>"
+            });
+        }
+
+    } else {
+        traces.push({
+            x: validPoints.map(p => p.x),
+            y: validPoints.map(p => p.y),
+            mode: "markers",
+            type: "scatter",
+            name: "Студенты",
+            marker: {
+                size: 10, 
+                color: "#8b5cf6",
+                line: {
+                    width: 1,
+                    color: "white" 
+                },
+                symbol: "circle"
+            },
+            text: validPoints.map(p => 
+                `<b>${p.name}</b><br>ID: ${p.student_id}`
+            ),
+            hoverinfo: "text",
+            hovertemplate: "%{text}<extra></extra>"
+        });
+    }
+
+    Plotly.newPlot("chart", traces, {
+        title: "PCA-пространство студентов",
+        hovermode: "closest",
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        xaxis: { 
+            title: "PC1",
+            gridcolor: "rgba(200, 200, 200, 0.2)"
+        },
+        yaxis: { 
+            title: "PC2",
+            gridcolor: "rgba(200, 200, 200, 0.2)"
+        },
+        legend: {
+            orientation: "h",
+            y: -0.15,
+            x: 0.5,
+            xanchor: "center"
+        },
+        margin: { t: 50, r: 30, b: 80, l: 50 }
+    }, {
+        responsive: true,
+        displayModeBar: true
+    });
+
+    const chart = document.getElementById("chart");
+    chart.on("plotly_click", e => {
+        const point = e.points[0];
+        const student = point.customdata;
+        showStudentTooltip(student, e.event);
+    });
 }
 
-const tooltip = document.getElementById("student-tooltip");
-
-function showStudentTooltip(student, mouseEvent) {
-    tooltip.style.left = (mouseEvent.clientX + 15) + 'px';
-    tooltip.style.top = (mouseEvent.clientY + 15) + 'px';
-    tooltip.style.position = 'fixed';
+function showStudentTooltip(student, evt) {
+    evt.stopPropagation();
 
     tooltip.innerHTML = `
         <h3>${student.name}</h3>
@@ -178,12 +172,38 @@ function showStudentTooltip(student, mouseEvent) {
             <li><span class="label">Работа:</span> ${student.features.job ? "Да" : "Нет"}</li>
         </ul>
     `;
+
+    tooltip.style.left = evt.clientX + 18 + "px";
+    tooltip.style.top = evt.clientY + 18 + "px";
     tooltip.classList.remove("hidden");
+
+    tooltipVisible = true;
 }
 
 function hideStudentTooltip() {
     tooltip.classList.add("hidden");
+    tooltipVisible = false;
 }
+
+
+document.addEventListener("mousedown", e => {
+    if (!tooltipVisible) return;
+    if (!tooltip.contains(e.target)) {
+        hideStudentTooltip();
+    }
+});
+
+
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+        hideStudentTooltip();
+    }
+});
+
+
+tooltip.addEventListener("mousedown", e => {
+    e.stopPropagation();
+});
 
 
 document.getElementById("compare-btn").addEventListener("click", () => {
@@ -193,8 +213,4 @@ document.getElementById("compare-btn").addEventListener("click", () => {
 
 loadData()
     .then(drawChart)
-    .catch(err => {
-        console.error("Ошибка загрузки данных:", err)});
-
-
-
+    .catch(err => console.error("Ошибка загрузки:", err));

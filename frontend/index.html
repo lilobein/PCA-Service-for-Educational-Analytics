@@ -3,34 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <title>PCA студентов</title>
+
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/compare.css">
 </head>
 <body>
 
-<header>
+<header class="header">
     <h1>Анализ поведения студентов</h1>
-    <p>PCA + выпуклая оболочка</p>
+    <p class="subtitle">PCA + выпуклая оболочка</p>
 </header>
 
-<main>
-    <button id="compare-btn">Сравнение по годам</button>
-    
-    <div id="chart-card">
-        <div id="chart"></div>
+<section class="controls">
+    <button id="compare-btn" class="compare-button">
+        Сравнение по годам
+    </button>
+
+    <div id="compare-message">
+        Кликните по точке студента для подробной информации
     </div>
+</section>
 
-    <div id="student-tooltip" class="student-tooltip hidden"></div>
+<section class="chart-wrapper">
+    <div id="chart"></div>
+</section>
 
-  
-</main>
+<div id="student-tooltip" class="student-tooltip hidden"></div>
 
-
-<footer>
-    <p>© 2026 Student Analytics Project</p>
+<footer class="footer">
+    © 2026 Student Analytics Project
 </footer>
 
-<script src="js/script.js"></script>
+<script src="/js/script.js"></script>
 </body>
 </html>
