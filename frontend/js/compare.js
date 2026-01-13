@@ -1,5 +1,6 @@
+import { highlightStudent, resetHighlight } from './highlights.js';
 const API_COMPARE = "http://localhost:8000/analysis/compare-years";
-
+let chart = null;
 const chartWrapper = document.querySelector(".chart-wrapper");
 const message = document.getElementById("compare-message");
 
@@ -193,7 +194,7 @@ function drawComparisonChart(data) {
 
         if (!student) return;
 
-        highlightStudent(sid);
+        highlightStudent(chart, sid);
         showComparisonTooltips(student, e.event);
     });
 
@@ -220,7 +221,7 @@ function renderFeatures(f, year) {
 function showComparisonTooltips(student, evt) {
     document.querySelectorAll(".student-tooltip").forEach(t => t.remove());
 
-    const chart = document.getElementById('compare-chart');
+    chart = document.getElementById('compare-chart');
     const plotLayout = chart.layout;
 
     function createTooltip(pointX, pointY, year, features, offsetX) {
@@ -248,17 +249,11 @@ function showComparisonTooltips(student, evt) {
         t.classList.remove("hidden");
         t.classList.add("student-tooltip");
 
-
-        const nameColor = year === "2025" ? "#2dd4bf" : "#8b5cf6";
+        const yearA = chart._studentsData?.[0]?.year_a?.year || 2025;
+        const nameColor = parseInt(year) === yearA ? "#2dd4bf" : "#8b5cf6";
 
         t.innerHTML = `
             <h3 style="color: ${nameColor};">${student.name}</h3>
-            ${renderFeatures(features, year)}
-        `;
-
-
-        t.innerHTML = `
-            <h3>${student.name}</h3>
             ${renderFeatures(features, year)}
         `;
 
@@ -291,56 +286,9 @@ function showComparisonTooltips(student, evt) {
 }
 
 
-function highlightStudent(studentId) {
-    const chart = document.getElementById("compare-chart");
-
-    chart._studentTraces.forEach((trace, traceIndex) => {
-        if (!trace.customdata) return;
-
-        const sizes = [];
-        const opacity = [];
-        const lineWidth = [];
-
-        trace.customdata.forEach(id => {
-            if (id === studentId) {
-                sizes.push(16);
-                opacity.push(1);
-                lineWidth.push(3);
-            } else {
-                sizes.push(8);
-                opacity.push(0.2);
-                lineWidth.push(0);
-            }
-        });
-
-        Plotly.restyle(chart, {
-            "marker.size": [sizes],
-            "marker.opacity": [opacity],
-            "marker.line.width": [lineWidth]
-        }, [traceIndex]);
-    });
-}
-
-function resetHighlight() {
-    const chart = document.getElementById("compare-chart");
-    if (!chart) return;
-    
-
-    const currentData = chart.data;
-    if (!currentData) return;
-    
-    for (let i = 0; i < currentData.length; i++) {
-        Plotly.restyle(chart, {
-            "marker.size": 10,
-            "marker.opacity": 1,
-            "marker.line.width": 1
-        }, [i]);
-    }
-}
-
 document.addEventListener("mousedown", e => {
     if (!e.target.closest('.student-tooltip')) {
         document.querySelectorAll(".student-tooltip").forEach(t => t.remove());
-        resetHighlight();
+        resetHighlight(chart);
     }
 });
