@@ -194,16 +194,9 @@ document.addEventListener("mousedown", e => {
 });
 
 
-document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-        hideStudentTooltip();
-    }
-});
-
-
-tooltip.addEventListener("mousedown", e => {
-    e.stopPropagation();
-});
+// tooltip.addEventListener("mousedown", e => {
+//     e.stopPropagation();
+// });
 
 
 document.getElementById("compare-btn").addEventListener("click", () => {

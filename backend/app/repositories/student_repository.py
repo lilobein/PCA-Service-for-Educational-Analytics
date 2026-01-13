@@ -9,6 +9,8 @@ class StudentRepository:
     def get_all(self):
         return self.db.query(Student).all()
     
+
+    
     def get_all_with_features(self):
         return (
             self.db.query(Student)

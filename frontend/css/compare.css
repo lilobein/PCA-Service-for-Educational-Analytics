@@ -166,3 +166,12 @@ select {
 }
 
 
+.student-warning {
+    position: absolute;
+    background: #fee2e2;
+    border: 1px solid #ef4444;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    z-index: 9999;
+}
