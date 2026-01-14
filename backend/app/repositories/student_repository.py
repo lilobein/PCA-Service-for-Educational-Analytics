@@ -9,8 +9,17 @@ class StudentRepository:
     def get_all(self):
         return self.db.query(Student).all()
     
-
     
+    def get_id_name_group_map(self) -> dict[int, dict]:
+        return {
+            s.id: {
+                "name": s.full_name,
+                "group": s.group_num
+            }
+            for s in self.db.query(Student).all()
+        }
+
+
     def get_all_with_features(self):
         return (
             self.db.query(Student)

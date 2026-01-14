@@ -12,18 +12,20 @@
 
 <header class="header">
     <h1>Анализ поведения студентов</h1>
-    <p class="subtitle">PCA + выпуклая оболочка</p>
 </header>
 
 <section class="controls">
     <button id="compare-btn" class="compare-button">
         Сравнение по годам
     </button>
-
     <div id="compare-message">
         Кликните по точке студента для подробной информации
     </div>
 </section>
+
+<select id="group-filter">
+    <option value="">Все группы</option>
+</select>
 
 <section class="chart-wrapper">
     <div id="chart"></div>

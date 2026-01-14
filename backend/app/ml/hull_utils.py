@@ -16,6 +16,7 @@ class AnalysisService:
     def pca_with_hull(self, year: int) -> dict:
         features = self.features_repo.get_all_by_year(year)
         id_name_map = self.student_repo.get_id_name_map()
+        id_map = self.student_repo.get_id_name_group_map()
         features_map = {f.student_id: f for f in features}
         pca_result = self.pca_service.compute_pca_2d(features)
 
@@ -30,6 +31,7 @@ class AnalysisService:
             enriched_points.append({
                 "student_id": student_id,
                 "name": id_name_map.get(student_id, "Unknown"),
+                "group": id_map[student_id]["group"],
                 "x": float(x),
                 "y": float(y),
                 "features": {
