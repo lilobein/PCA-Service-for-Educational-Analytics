@@ -33,7 +33,7 @@ export function computeConvexHull(points) {
     return lower.concat(upper).map(p => p.__index);
 }
 
-function filterDataByGroup(data, group) {
+export function filterDataByGroup(data, group) {
     if (!group) return data;
 
     const filteredPoints = data.points.filter(p => p.group === group);
@@ -48,7 +48,7 @@ function filterDataByGroup(data, group) {
     };
 }
 
-function populateGroupFilter(points) {
+export function populateGroupFilter(points) {
     const select = document.getElementById("group-filter");
     if (!select) return;
 
