@@ -2,6 +2,18 @@ const API_URL = "http://localhost:8000/analysis/pca-hull";
 const tooltip = document.getElementById("student-tooltip");
 let tooltipVisible = false;
 let originalData = null;
+let currentData = null;
+let detailedView = false;
+const HULL_COLORS = {
+    normal: {
+        line: "rgba(139, 92, 246, 1)",
+        fill: "rgba(139, 92, 246, 0.18)"
+    },
+    detailed: {
+        line: "rgba(128, 128, 128, 0.7)",
+        fill: "rgba(128, 128, 128, 0.1)"
+    }
+};
 
 async function loadData() {
     const response = await fetch(API_URL);
@@ -37,6 +49,8 @@ function drawChart(data) {
         const hullPts = data.hull.vertices.map(i => validPoints[i]);
         hullPts.push(hullPts[0]);
 
+        const hullColors = detailedView ? HULL_COLORS.detailed : HULL_COLORS.normal;
+
         traces.push({
             x: hullPts.map(p => p.x),
             y: hullPts.map(p => p.y),
@@ -44,11 +58,13 @@ function drawChart(data) {
             fill: "toself",
             name: "Выпуклая оболочка",
             line: {
-                color: "rgba(139,92,246,1)",
-                width: 3
+                color: hullColors.line,
+                width: detailedView ? 2 : 3,
+                dash: detailedView ? "dash" : "solid"
             },
-            fillcolor: "rgba(139,92,246,0.18)",
-            hoverinfo: "name"
+            fillcolor: hullColors.fill,
+            hoverinfo: "name",
+            opacity: detailedView ? 0.7 : 1
         });
 
 
@@ -59,15 +75,7 @@ function drawChart(data) {
                 mode: "markers",
                 type: "scatter",
                 name: "Студенты (граница)",
-                marker: {
-                    size: 10,  
-                    color: "#2dd4bf",
-                    line: {
-                        width: 1,
-                        color: "white"
-                    },
-                    symbol: "circle"
-                },
+                marker: getMarker("boundary", boundaryPoints, true),
                 text: boundaryPoints.map(p => 
                     `<b>${p.name}</b><br>ID: ${p.student_id}`
                 ),
@@ -84,15 +92,7 @@ function drawChart(data) {
                 mode: "markers",
                 type: "scatter",
                 name: "Студенты (внутри)",
-                marker: {
-                    size: 10,
-                    color: "#8b5cf6",
-                    line: {
-                        width: 1,
-                        color: "white"
-                    },
-                    symbol: "circle"
-                },
+                marker: getMarker("inner", innerPoints, false),
                 text: innerPoints.map(p =>
                     `<b>${p.name}</b><br>ID: ${p.student_id}`
                 ),
@@ -109,15 +109,7 @@ function drawChart(data) {
             mode: "markers",
             type: "scatter",
             name: "Студенты",
-            marker: {
-                size: 10, 
-                color: "#8b5cf6",
-                line: {
-                    width: 1,
-                    color: "white" 
-                },
-                symbol: "circle"
-            },
+            marker: getMarker("inner", validPoints, true),
             text: validPoints.map(p => 
                 `<b>${p.name}</b><br>ID: ${p.student_id}`
             ),
@@ -269,16 +261,47 @@ function filterDataByGroup(data, group) {
 
 const groupSelect = document.getElementById("group-filter");
 
-if (groupSelect) {
-    groupSelect.addEventListener("change", e => {
-        const filtered = filterDataByGroup(originalData, e.target.value);
-        drawChart(filtered);
-    });
+groupSelect.addEventListener("change", e => {
+    currentData = filterDataByGroup(originalData, e.target.value);
+    drawChart(currentData);
+});
+
+
+function getMarker(type, points, showScale = false) {
+    if (!detailedView) {
+        return {
+            size: 10,
+            color: type === "boundary" ? "#2dd4bf" : "#8b5cf6",
+            line: { width: 1, color: "white" }
+        };
+    }
+
+    return {
+        size: 10,
+        color: points.map(p => p.pc3 ?? 0),
+        colorscale: "YlGnBu",
+        showscale: showScale,
+        colorbar: showScale ? { title: "PC3" } : undefined,
+        line: { width: 1, color: "white" }
+    };
 }
+
+document.getElementById("detail-toggle").addEventListener("click", () => {
+    detailedView = !detailedView;
+    
+    const button = document.getElementById("detail-toggle");
+    button.textContent = detailedView
+        ? "Обычное представление"
+        : "Детальное представление";
+    
+
+    drawChart(currentData);
+});
 
 loadData()
     .then(data => {
         originalData = data;
+        currentData = data;
         populateGroupFilter(data.points);
         drawChart(data);
     })

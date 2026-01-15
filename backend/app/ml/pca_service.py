@@ -52,11 +52,12 @@ class PCAService:
         X_numeric_scaled = self.minmax_minus_one_one(X_numeric)
         X = np.hstack([X_numeric_scaled, X_binary])
 
-        pca = PCA(n_components=2)
+        pca = PCA(n_components=3)
         X_pca = pca.fit_transform(X)
 
         return {
-            "points": X_pca.tolist(),
+            "points": X_pca[:, :2].tolist(),
+            "pc3": X_pca[:, 2].tolist(),
             "student_ids": student_ids,
             "explained_variance": pca.explained_variance_ratio_.tolist()
         }

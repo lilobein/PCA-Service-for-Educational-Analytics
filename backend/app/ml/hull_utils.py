@@ -21,10 +21,12 @@ class AnalysisService:
         pca_result = self.pca_service.compute_pca_2d(features)
 
         points = pca_result["points"]
+        pc3_values = pca_result["pc3"]
         student_ids = pca_result["student_ids"]
         enriched_points = []
 
         for i, (x, y) in enumerate(points):
+            pc3 = pc3_values[i]
             student_id = student_ids[i]
             f = features_map.get(student_id)
 
@@ -34,6 +36,7 @@ class AnalysisService:
                 "group": id_map[student_id]["group"],
                 "x": float(x),
                 "y": float(y),
+                "pc3": float(pc3),
                 "features": {
                     "satisfaction": f.satisfaction,
                     "motivation": f.motivation,
