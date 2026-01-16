@@ -1,5 +1,8 @@
 import { highlightStudent, resetHighlight } from './highlights.js';
+import { populateGroupFilter, filterCompareDataByGroup } from "./groupUtils.js";
 const API_COMPARE = "http://localhost:8000/analysis/compare-years";
+let originalCompareData = null;
+let currentCompareData = null;
 let chart = null;
 const chartWrapper = document.querySelector(".chart-wrapper");
 const message = document.getElementById("compare-message");
@@ -21,9 +24,16 @@ document.getElementById("compare-run").addEventListener("click", async () => {
 
         const data = await response.json();
 
+        originalCompareData = data;
+        currentCompareData = data;
+
+
         message.style.display = "none";
         chartWrapper.classList.remove("hidden");
+        
+        document.getElementById("group-filter").value = "";
 
+        populateGroupFilter(data.students);
         drawComparisonChart(data);
 
     } catch (error) {
@@ -292,3 +302,11 @@ document.addEventListener("mousedown", e => {
         resetHighlight(chart);
     }
 });
+
+document
+  .getElementById("group-filter")
+  .addEventListener("change", e => {
+      currentCompareData =
+          filterCompareDataByGroup(originalCompareData, e.target.value);
+      drawComparisonChart(currentCompareData);
+  });

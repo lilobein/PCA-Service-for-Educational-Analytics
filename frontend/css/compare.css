@@ -205,16 +205,14 @@ select {
 }
 
 
-/* Контейнер для фильтров - чтобы кнопки были на одном уровне */
 .filter-controls {
     display: flex;
-    align-items: center;
     gap: 16px;
     margin: 20px auto 30px;
     padding: 0 20px;
     max-width: 1200px;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start; /* 👈 */
 }
 
 /* Стиль для селекта групп */
@@ -290,4 +288,32 @@ select {
 #detail-toggle.active-detail-mode:hover {
     background-color: #e2e8f0;
     border-color: #94a3b8;
+}
+
+.detail-info {
+    max-width: 600px;
+    margin: 12px 0 0;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border-left:rgba(55, 17, 82, 0.921);
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #000000;
+}
+
+.detail-info h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.detail-info .note {
+    margin-top: 8px;
+    font-style: italic;
+    opacity: 0.85;
+}
+
+.hidden {
+    display: none;
 }

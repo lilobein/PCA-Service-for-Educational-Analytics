@@ -63,3 +63,32 @@ export function populateGroupFilter(points) {
         select.appendChild(opt);
     });
 }
+
+export function filterCompareDataByGroup(data, group) {
+    if (!group) return data;
+
+    const students = data.students.filter(s => s.group === group);
+
+    function filterYear(yearData, key) {
+        const points = yearData.points.filter(p =>
+            students.some(s => s.student_id === p.student_id)
+        );
+
+        const hullVertices = computeConvexHull(points);
+
+        return {
+            ...yearData,
+            points,
+            hull: hullVertices.length
+                ? { vertices: hullVertices }
+                : null
+        };
+    }
+
+    return {
+        ...data,
+        students,
+        year_a: filterYear(data.year_a, "year_a"),
+        year_b: filterYear(data.year_b, "year_b")
+    };
+}

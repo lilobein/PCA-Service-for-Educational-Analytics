@@ -1,5 +1,4 @@
 import { 
-    computeConvexHull, 
     filterDataByGroup, 
     populateGroupFilter 
 } from './groupUtils.js';
@@ -119,6 +118,7 @@ function drawChart(data) {
             text: validPoints.map(p => 
                 `<b>${p.name}</b><br>ID: ${p.student_id}`
             ),
+            customdata: validPoints,
             hoverinfo: "text",
             hovertemplate: "%{text}<extra></extra>"
         });
@@ -150,9 +150,16 @@ function drawChart(data) {
     });
 
     const chart = document.getElementById("chart");
+    chart._studentsData = data.points;
     chart.on("plotly_click", e => {
-        const point = e.points[0];
+        const point = e.points?.[0];
+        if (!point) return;
+
+        if (point.data.mode === "lines") return;
+
         const student = point.customdata;
+        if (!student) return;
+
         showStudentTooltip(student, e.event);
     });
 }
@@ -227,12 +234,15 @@ function getMarker(type, points, showScale = false) {
 
 document.getElementById("detail-toggle").addEventListener("click", () => {
     detailedView = !detailedView;
-    
+
     const button = document.getElementById("detail-toggle");
+    const info = document.getElementById("detail-info");
+
     button.textContent = detailedView
         ? "Обычное представление"
         : "Детальное представление";
-    
+
+    info.classList.toggle("hidden", !detailedView);
 
     drawChart(currentData);
 });

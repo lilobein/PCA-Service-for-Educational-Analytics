@@ -23,21 +23,46 @@
     </div>
 </section>
 
-<div class="filter-controls">
-    <select id="group-filter">
-        <option value="">Все группы</option>
-    </select>
-    
-    <button id="detail-toggle">
-        Детальное представление
-    </button>
-</div>
 
+
+    
 <section class="chart-wrapper">
+    <div class="filter-controls">
+        <select id="group-filter">
+            <option value="">Все группы</option>
+        </select>
+        
+        <button id="detail-toggle">
+            Детальное представление
+        </button>
+    </div>
     <div id="chart"></div>
 </section>
 
+<div id="detail-info" class="detail-info hidden">
+    <h3>Что означает детальное представление?</h3>
+
+    <p>
+        В этом режиме точки окрашены по дополнительной характеристике,
+        которая отражает общее сочетание показателей студента
+        (мотивация, стресс, удовлетворённость, посещаемость и др.).
+    </p>
+
+    <p>
+        <strong>Цвет точки:</strong><br>
+        • Светлый — показатели выражены слабее<br>
+        • Тёмный — показатели выражены сильнее
+    </p>
+
+    <p class="note">
+        Детальный режим помогает увидеть скрытые различия между студентами,
+        которые не заметны в обычном отображении.
+    </p>
+</div>
+
+
 <div id="student-tooltip" class="student-tooltip hidden"></div>
+
 
 <footer class="footer">
     © 2026 Student Analytics Project
