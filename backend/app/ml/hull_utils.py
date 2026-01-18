@@ -18,7 +18,7 @@ class AnalysisService:
         id_name_map = self.student_repo.get_id_name_map()
         id_map = self.student_repo.get_id_name_group_map()
         features_map = {f.student_id: f for f in features}
-        pca_result = self.pca_service.compute_pca_2d(features)
+        pca_result = self.pca_service.compute_pca_2d(features, year)
 
         points = pca_result["points"]
         pc3_values = pca_result["pc3"]

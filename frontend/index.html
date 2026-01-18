@@ -27,8 +27,14 @@
 
     
 <section class="chart-wrapper">
+
     <div class="filter-controls">
-        <select id="group-filter">
+        <select id="year-filter" class="filter-select">
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+        </select>
+
+        <select id="group-filter" class="filter-select">
             <option value="">Все группы</option>
         </select>
         
@@ -37,6 +43,9 @@
         </button>
     </div>
     <div id="chart"></div>
+    <button id="download-chart" class="download-btn">
+        Скачать изображение
+    </button>
 </section>
 
 <div id="detail-info" class="detail-info hidden">

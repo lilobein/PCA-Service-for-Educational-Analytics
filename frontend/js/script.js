@@ -3,7 +3,12 @@ import {
     populateGroupFilter 
 } from './groupUtils.js';
 
-const API_URL = "http://localhost:8000/analysis/pca-hull";
+
+function buildApiUrl(year) {
+    return `http://localhost:8000/analysis/pca-hull?year=${year}`;
+}
+
+
 const tooltip = document.getElementById("student-tooltip");
 let tooltipVisible = false;
 let originalData = null;
@@ -20,13 +25,16 @@ const HULL_COLORS = {
     }
 };
 
-async function loadData() {
-    const response = await fetch(API_URL);
+let currentYear = 2025;
+
+async function loadData(year) {
+    const response = await fetch(buildApiUrl(year));
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
     }
     return await response.json();
 }
+
 
 function drawChart(data) {
     const points = data?.points || [];
@@ -194,6 +202,23 @@ function hideStudentTooltip() {
 }
 
 
+document.getElementById("year-filter").addEventListener("change", async e => {
+    currentYear = e.target.value;
+    resetUIState();
+
+    try {
+        const data = await loadData(currentYear);
+        originalData = data;
+        currentData = data;
+
+        populateGroupFilter(data.points);
+        drawChart(data);
+    } catch (err) {
+        console.error("Ошибка загрузки:", err);
+    }
+});
+
+
 document.addEventListener("mousedown", e => {
     if (!tooltipVisible) return;
     if (!tooltip.contains(e.target)) {
@@ -247,7 +272,31 @@ document.getElementById("detail-toggle").addEventListener("click", () => {
     drawChart(currentData);
 });
 
-loadData()
+document.getElementById("download-chart").addEventListener("click", async () => {
+    const chart = document.getElementById("chart");
+
+    await Plotly.toImage(chart, {
+        format: "png",
+        width: 1200,
+        height: 800,
+        scale: 2
+    }).then(dataUrl => {
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = "pca_students.png";
+        link.click();
+    });
+});
+
+function resetUIState() {
+    hideStudentTooltip();
+    detailedView = false;
+    document.getElementById("detail-toggle").textContent = "Детальное представление";
+    document.getElementById("group-filter").value = "";
+    document.getElementById("detail-info")?.classList.add("hidden");
+}
+
+loadData(currentYear)
     .then(data => {
         originalData = data;
         currentData = data;

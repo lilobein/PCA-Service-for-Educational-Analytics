@@ -295,6 +295,22 @@ function showComparisonTooltips(student, evt) {
     
 }
 
+document.getElementById("download-chart-compare").addEventListener("click", async () => {
+    const chart = document.getElementById("compare-chart");
+
+    await Plotly.toImage(chart, {
+        format: "png",
+        width: 1200,
+        height: 800,
+        scale: 2
+    }).then(dataUrl => {
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = "pca_students_compare.png";
+        link.click();
+    });
+});
+
 
 document.addEventListener("mousedown", e => {
     if (!e.target.closest('.student-tooltip')) {
