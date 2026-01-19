@@ -339,17 +339,6 @@ select {
     color: #4c1d95;
 }
 
-.detail-info .note {
-    margin-top: 15px;
-    font-size: 14px;
-    font-style: italic;
-    color: #6b7280;
-    padding: 10px;
-    background: #f9fafb;
-    border-radius: 8px;
-    border-left: 3px solid #d1d5db;
-}
-
 .hidden {
     display: none;
 }

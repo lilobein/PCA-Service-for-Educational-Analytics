@@ -250,7 +250,7 @@ function getMarker(type, points, showScale = false) {
     return {
         size: 10,
         color: points.map(p => p.pc3 ?? 0),
-        colorscale: "YlGnBu",
+        colorscale: "Viridis",
         showscale: showScale,
         colorbar: showScale ? { title: "PC3" } : undefined,
         line: { width: 1, color: "white" }

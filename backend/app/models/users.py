@@ -5,6 +5,6 @@ from app.core.database import Base
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, primary_key=True, index=True)
     login = Column(String, unique=True, index=True)
     password = Column(String)

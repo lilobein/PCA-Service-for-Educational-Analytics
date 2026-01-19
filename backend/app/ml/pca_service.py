@@ -8,7 +8,7 @@ class PCAService:
         self._cache = {}
 
     @staticmethod
-    def minmax_minus_one_one(X: np.ndarray) -> np.ndarray:
+    def minmax(X: np.ndarray) -> np.ndarray:
         X_scaled = np.zeros_like(X, dtype=float)
 
         for i in range(X.shape[1]):
@@ -52,7 +52,7 @@ class PCAService:
 
         X_numeric = np.array(numeric_features, dtype=float)
         X_binary = np.array(binary_features, dtype=float)
-        X_numeric_scaled = self.minmax_minus_one_one(X_numeric)
+        X_numeric_scaled = self.minmax(X_numeric)
         X = np.hstack([X_numeric_scaled, X_binary])
 
         pca = PCA(n_components=3)

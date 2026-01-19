@@ -29,12 +29,12 @@ class StudentFeaturesYearRepository:
                 .one_or_none()
             )
 
-        raise ValueError(f"Unsupported year: {year}")
+        raise ValueError(f"Такого года нет: {year}")
     
 
     def get_all_by_year(self, year: int):
         model = self.MODEL_MAP.get(year)
         if not model:
-            raise ValueError(f"Unsupported year: {year}")
+            raise ValueError(f"Такого года нет: {year}")
 
         return self.db.query(model).all()

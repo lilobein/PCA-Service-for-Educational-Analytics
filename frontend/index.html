@@ -14,6 +14,13 @@
     <h1>Анализ поведения студентов</h1>
 </header>
 
+<script>
+if (!localStorage.getItem("token")) {
+    window.location.href = "/login.html";
+}
+</script>
+
+
 <section class="controls">
     <button id="compare-btn" class="compare-button">
         Сравнение по годам
@@ -42,7 +49,6 @@
     
     <div class="chart-container">
         <div id="chart"></div>
->
         <div id="detail-info" class="detail-info hidden">
             <h3>Что означает детальное представление?</h3>
 
@@ -57,11 +63,6 @@
                 • Светлый — показатели выражены слабее<br>
                 • Тёмный — показатели выражены сильнее
             </p>
-
-            <p class="note">
-                Детальный режим помогает увидеть скрытые различия между студентами,
-                которые не заметны в обычном отображении.
-            </p>
         </div>
     </div>
     
@@ -75,7 +76,7 @@
 
 
 <footer class="footer">
-    © 2026 Student Analytics Project
+    © 2026 Student Analytics Project. Fefelova Diana.
 </footer>
 
 <script type="module" src="/js/script.js"></script>
