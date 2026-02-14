@@ -14,7 +14,6 @@ Student Analytics Dashboard — это современный веб-инстр�
 - HTTPS готовность — безопасная передача данных
 
 Технологический стек:
-- Компонент	Технологии
 - Backend	FastAPI, SQLAlchemy, Scikit-learn, SciPy, JWT
 - Frontend	Vanilla JavaScript, Plotly.js, CSS3, HTML5
 - База данных	PostgreSQL / SQLite
